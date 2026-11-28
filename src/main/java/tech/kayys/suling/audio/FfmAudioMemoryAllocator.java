@@ -27,7 +27,7 @@ public final class FfmAudioMemoryAllocator implements AudioMemoryAllocator {
             // A zero-byte logical buffer still receives a valid, zeroed segment.
             MemorySegment storage = arena.allocate(Math.max(1L, byteSize), 1);
             return new FfmAudioBuffer(format.withFrames(frameCount), byteSize, arena, storage);
-        } catch (Throwable failure) {
+        } catch (RuntimeException | Error failure) {
             arena.close();
             throw failure;
         }
