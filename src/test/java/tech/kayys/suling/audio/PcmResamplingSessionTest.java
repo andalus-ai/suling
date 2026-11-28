@@ -45,6 +45,20 @@ class PcmResamplingSessionTest {
     }
 
     @Test
+    void doesNotEmitPastCumulativeRoundedFrameCountWhenDownsampling() {
+        PcmResamplingSession session = new LinearPcmResampler()
+                .newSession(3, 1, 1, PcmSampleFormat.F32_LE);
+        try (AudioBuffer first = mono(3, 4, 0.2);
+             AudioBuffer firstOutput = session.process(first.view(), false, allocator);
+             AudioBuffer second = mono(3, 1, 0.8);
+             AudioBuffer secondOutput = session.process(second.view(), true, allocator)) {
+            assertEquals(1, firstOutput.frameCount());
+            assertEquals(1, secondOutput.frameCount());
+            assertEquals(2, session.totalOutputFrames());
+        }
+    }
+
+    @Test
     void rejectsMismatchedChunkFormat() {
         PcmResamplingSession session = new LinearPcmResampler()
                 .newSession(16_000, 8_000, 1, PcmSampleFormat.F32_LE);
