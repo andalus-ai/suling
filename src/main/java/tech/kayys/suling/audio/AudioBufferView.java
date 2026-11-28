@@ -61,6 +61,16 @@ public final class AudioBufferView {
         owner.putByte(absoluteByteOffset(byteOffset), value);
     }
 
+    /** Reads a sample at a frame index relative to this view. */
+    public double getSampleNormalized(long frame, int channel) {
+        return PcmSampleCodec.readNormalized(this, frame, channel);
+    }
+
+    /** Writes a sample at a frame index relative to this view. */
+    public void putSampleNormalized(long frame, int channel, double value) {
+        PcmSampleCodec.writeNormalized(this, frame, channel, value);
+    }
+
     public AudioBufferView sliceFrames(long offset, long length) {
         ensureOpen();
         if (offset < 0 || length < 0 || offset > frameCount || length > frameCount - offset) {
