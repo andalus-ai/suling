@@ -89,7 +89,7 @@ public final class PcmResamplingSession {
                     continue;
                 }
 
-                while (nextOutputPosition() <= absoluteIndex) {
+                while (nextOutputFrame < finalOutputFrames && nextOutputPosition() <= absoluteIndex) {
                     double fraction = nextOutputPosition() - (absoluteIndex - 1.0);
                     for (int channel = 0; channel < channels; channel++) {
                         double value = previousFrame[channel]
