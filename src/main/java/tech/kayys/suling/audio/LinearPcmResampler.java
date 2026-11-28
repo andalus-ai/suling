@@ -61,6 +61,15 @@ public final class LinearPcmResampler implements PcmResampler {
         }
     }
 
+    /**
+     * Creates a single-threaded session for incremental input chunks.
+     * The session retains only one source frame per channel and its output phase.
+     */
+    public PcmResamplingSession newSession(
+            int sourceRate, int targetRate, int channels, PcmSampleFormat sampleFormat) {
+        return new PcmResamplingSession(sourceRate, targetRate, channels, sampleFormat);
+    }
+
     private static long outputFrameCount(long inputFrames, int inputRate, int outputRate) {
         if (inputFrames == 0) {
             return 0;
