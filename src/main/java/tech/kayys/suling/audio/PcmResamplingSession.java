@@ -56,7 +56,9 @@ public final class PcmResamplingSession {
         long chunkFrames = input.frameCount();
         long resultingInputFrames = Math.addExact(totalInputFrames, chunkFrames);
         long lastInputIndex = resultingInputFrames - 1;
-        long availableOutputFrames = countAvailableOutputs(lastInputIndex);
+        long availableOutputFrames = Math.min(
+                countAvailableOutputs(lastInputIndex),
+                roundedOutputFrames(resultingInputFrames, sourceRate, targetRate));
         long finalOutputFrames = endOfInput
                 ? roundedOutputFrames(resultingInputFrames, sourceRate, targetRate)
                 : availableOutputFrames;
