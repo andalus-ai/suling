@@ -70,9 +70,9 @@ public final class PcmResamplingSession {
         boolean completed = false;
         try {
             long outputOffset = 0;
+            double[] current = new double[channels];
             for (long inputFrame = 0; inputFrame < chunkFrames; inputFrame++) {
                 long absoluteIndex = totalInputFrames + inputFrame;
-                double[] current = new double[channels];
                 for (int channel = 0; channel < channels; channel++) {
                     current[channel] = input.getSampleNormalized(inputFrame, channel);
                 }
