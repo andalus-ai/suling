@@ -45,6 +45,24 @@ class PcmAudioStreamPipelineTest {
     }
 
     @Test
+    void composesWithPolyphaseResamplingSessionAndFlushesFinalOutput() {
+        PolyphasePcmResamplingSession session = new PolyphasePcmResampler(15, 128)
+                .newSession(16_000, 48_000, 1, PcmSampleFormat.F32_LE);
+        PcmAudioStreamPipeline pipeline = PcmAudioStreamPipeline.builder()
+                .maxFramesPerChunk(512)
+                .addStage((input, end, ctx) -> session.process(input, end, ctx.allocator()))
+                .build();
+
+        try (AudioBuffer source = source(97, 0.2);
+             AudioBuffer first = pipeline.process(source.view().sliceFrames(0, 31), false, context);
+             AudioBuffer last = pipeline.process(source.view().sliceFrames(31, 66), true, context)) {
+            assertEquals(291, first.frameCount() + last.frameCount());
+            assertTrue(pipeline.isFinished());
+            assertTrue(session.isFinished());
+        }
+    }
+
+    @Test
     void closesIntermediateOnFailureAndPoisonsPipeline() {
         AtomicBoolean intermediateClosed = new AtomicBoolean();
         PcmAudioStreamPipeline pipeline = PcmAudioStreamPipeline.builder()
