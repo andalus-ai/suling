@@ -16,7 +16,7 @@ class PcmAudioFramerTest {
     @Test
     void assemblesFramesAcrossArbitraryInputBoundaries() {
         PcmAudioFramer framer = new PcmAudioFramer(format, 4, 8);
-        try (AudioBuffer input = allocator.allocate(format.withFrames(7), 7)) {
+        try (AudioBuffer input = allocator.allocate(format.withFrames(11), 11)) {
             for (int i = 0; i < 7; i++) {
                 input.putSampleNormalized(i, 0, i / 8.0);
             }
@@ -30,7 +30,7 @@ class PcmAudioFramerTest {
                             frame.getSampleNormalized(i, 0), 1.0 / 32768);
                 }
             }
-            assertEquals(3, framer.offer(input.view().sliceFrames(4, 3)));
+            assertEquals(7, framer.offer(input.view().sliceFrames(4, 7)));
             framer.finish();
             try (AudioBuffer frame = framer.pollFrame(allocator)) {
                 assertEquals(4, frame.frameCount());
