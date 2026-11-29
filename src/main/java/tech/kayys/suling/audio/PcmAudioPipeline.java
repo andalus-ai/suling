@@ -49,10 +49,12 @@ public final class PcmAudioPipeline {
                 if (next.isClosed()) {
                     throw new IllegalStateException("PCM stage returned a closed buffer");
                 }
-                if (ownsCurrent) current.close();
+                AudioBuffer previous = current;
+                boolean hadPrevious = ownsCurrent;
                 current = next;
                 ownsCurrent = true;
                 stageInput = current.view();
+                if (hadPrevious) previous.close();
                 context.cancellationToken().throwIfCancellationRequested();
             }
             AudioBuffer result = current;
