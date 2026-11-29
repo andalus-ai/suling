@@ -21,6 +21,7 @@ public final class PolyphasePcmResamplingSession {
     private final int half;
     private final double[][] coefficients;
     private final double[][] history;
+    private double[] firstFrame;
     private long inputFrames;
     private long nextOutputFrame;
     private boolean finished;
@@ -75,6 +76,9 @@ public final class PolyphasePcmResamplingSession {
             double[] samples = history[(int) (absoluteFrame % history.length)];
             for (int channel = 0; channel < channels; channel++) {
                 samples[channel] = input.getSampleNormalized(frame, channel);
+            }
+            if (absoluteFrame == 0) {
+                firstFrame = samples.clone();
             }
             inputFrames = Math.addExact(inputFrames, 1);
             emitAvailable(produced, false);
@@ -139,6 +143,9 @@ public final class PolyphasePcmResamplingSession {
     }
 
     private double sampleAt(long absoluteFrame, int channel) {
+        if (absoluteFrame == 0 && firstFrame != null) {
+            return firstFrame[channel];
+        }
         long oldestRetained = Math.max(0, inputFrames - history.length);
         if (absoluteFrame < oldestRetained || absoluteFrame >= inputFrames) {
             throw new IllegalStateException("Required FIR history is no longer available");
