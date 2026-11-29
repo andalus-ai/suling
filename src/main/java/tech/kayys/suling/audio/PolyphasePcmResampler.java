@@ -37,6 +37,16 @@ public final class PolyphasePcmResampler implements PcmResampler {
         this.phases = phases;
     }
 
+    /** Creates a stateful session for a continuous PCM stream. */
+    public PolyphasePcmResamplingSession newSession(
+            int sourceSampleRate, int targetSampleRate, int channels, PcmSampleFormat sampleFormat) {
+        return new PolyphasePcmResamplingSession(
+                this, sourceSampleRate, targetSampleRate, channels, sampleFormat);
+    }
+
+    int taps() { return taps; }
+    int phases() { return phases; }
+
     @Override
     public AudioBuffer resample(
             AudioBufferView source,
@@ -94,7 +104,7 @@ public final class PolyphasePcmResampler implements PcmResampler {
         }
     }
 
-    private double[][] coefficientBank(int sourceRate, int targetRate) {
+    double[][] coefficientBank(int sourceRate, int targetRate) {
         double cutoff = 0.5 * Math.min(1.0, targetRate / (double) sourceRate) * 0.94;
         int half = taps / 2;
         double[][] bank = new double[phases][taps];
@@ -125,7 +135,7 @@ public final class PolyphasePcmResampler implements PcmResampler {
         return bank;
     }
 
-    private static long outputFrameCount(long inputFrames, int inputRate, int outputRate) {
+    static long outputFrameCount(long inputFrames, int inputRate, int outputRate) {
         if (inputFrames == 0) {
             return 0;
         }
