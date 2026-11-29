@@ -109,16 +109,18 @@ public final class PcmAudioFramer {
         if (bufferedFrames >= frameLength || finalTailHandled) {
             return null;
         }
-        finalTailHandled = true;
         if (bufferedFrames == 0 || policy == FinalPcmFramePolicy.DISCARD) {
             bufferedFrames = 0;
             readByteOffset = writeByteOffset;
+            finalTailHandled = true;
             return null;
         }
         int actualFrames = bufferedFrames;
         int outputFrames = policy == FinalPcmFramePolicy.PAD_WITH_SILENCE
                 ? frameLength : actualFrames;
-        return copyOut(actualFrames, outputFrames, allocator);
+        AudioBuffer tail = copyOut(actualFrames, outputFrames, allocator);
+        finalTailHandled = true;
+        return tail;
     }
 
     public int bufferedFrames() {
