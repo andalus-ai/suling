@@ -31,7 +31,7 @@ class PcmFileIoTest {
         try (FileChannel channel = FileChannel.open(file, StandardOpenOption.READ)) {
             channel.position(7);
             try (PcmAudioSource source = new PcmFileSource(channel, FORMAT, 0, 2, false)) {
-                assertEquals(5, source.remainingFrames());
+                assertEquals(5, ((PcmFileSource) source).remainingFrames());
                 java.io.ByteArrayOutputStream collected = new java.io.ByteArrayOutputStream();
                 AudioBuffer chunk;
                 while ((chunk = source.read(allocator)) != null) {
