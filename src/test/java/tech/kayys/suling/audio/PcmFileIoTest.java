@@ -5,13 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.io.EOFException;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -109,6 +109,40 @@ class PcmFileIoTest {
                 assertThrows(IllegalArgumentException.class, () -> sink.write(buffer.view()));
             }
             assertEquals(0, channel.size());
+        }
+    }
+
+
+    @Test
+    void retainsReadBytesWhenAllocationFailsSoCallerCanRetry() throws Exception {
+        Path file = tempDir.resolve("retry.pcm");
+        Files.write(file, new byte[]{31, 32, 33, 34});
+        try (FileChannel channel = FileChannel.open(file, StandardOpenOption.READ);
+             var source = new PcmFileSource(channel, FORMAT, 0, 2, false)) {
+            AtomicBoolean first = new AtomicBoolean(true);
+            AudioMemoryAllocator flaky = (format, frames) -> {
+                if (first.getAndSet(false)) {
+                    throw new IllegalStateException("simulated allocation failure");
+                }
+                return allocator.allocate(format, frames);
+            };
+            assertThrows(IllegalStateException.class, () -> source.read(flaky));
+            try (AudioBuffer recovered = source.read(allocator)) {
+                assertArrayEquals(new byte[]{31, 32, 33, 34}, bytes(recovered));
+            }
+            assertTrue(source.isEndOfStream());
+        }
+    }
+
+    @Test
+    void reportsFileTruncationAfterSourceConstruction() throws Exception {
+        Path file = tempDir.resolve("truncated.pcm");
+        Files.write(file, new byte[]{41, 42, 43, 44});
+        try (FileChannel channel = FileChannel.open(file,
+                StandardOpenOption.READ, StandardOpenOption.WRITE);
+             var source = new PcmFileSource(channel, FORMAT, 0, 2, false)) {
+            channel.truncate(2);
+            assertThrows(IOException.class, () -> source.read(allocator));
         }
     }
 
