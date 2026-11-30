@@ -8,7 +8,7 @@ import java.util.Objects;
  * Writes bounded chunks of headerless, interleaved PCM to a Java output stream.
  * This adapter does not write containers or encode compressed media.
  */
-public final class PcmOutputStreamSink implements AutoCloseable {
+public final class PcmOutputStreamSink implements PcmAudioSink {
     private final OutputStream output;
     private final PcmAudioFormat format;
     private final int maxFramesPerWrite;
@@ -30,16 +30,19 @@ public final class PcmOutputStreamSink implements AutoCloseable {
         this.closeUnderlying = closeUnderlying;
     }
 
+    @Override
     public PcmAudioFormat format() {
         ensureWritable();
         return format;
     }
 
+    @Override
     public int maxFramesPerWrite() {
         return maxFramesPerWrite;
     }
 
     /** Writes synchronously; the borrowed view and its owner remain caller-owned. */
+    @Override
     public void write(AudioBufferView input) throws IOException {
         Objects.requireNonNull(input, "input");
         ensureWritable();
@@ -58,6 +61,7 @@ public final class PcmOutputStreamSink implements AutoCloseable {
     }
 
     /** Flushes and logically finishes the sink without closing the underlying stream. */
+    @Override
     public void finish() throws IOException {
         ensureOpen();
         if (!finished) {
