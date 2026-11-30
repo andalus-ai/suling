@@ -40,6 +40,9 @@ class PcmStreamIoAdaptersTest {
     void rejectsEofInsideSampleFrame() {
         var source = new PcmInputStreamSource(
                 new ByteArrayInputStream(new byte[]{1, 2, 3}), FORMAT, 4, false);
+        try (AudioBuffer completeFrame = source.read(allocator)) {
+            assertTrue(completeFrame.frameCount() == 1);
+        }
         assertThrows(EOFException.class, () -> source.read(allocator));
     }
 
