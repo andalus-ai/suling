@@ -25,7 +25,7 @@ class PcmBufferAdaptersTest {
                 assertEquals(1, last.frameCount());
                 assertEquals(5, source.framesRead());
                 assertTrue(source.isEndOfStream());
-                assertEquals(1, last.getByte(0));
+                assertEquals(5, last.getByte(0));
                 assertArrayEquals(new byte[] {1, 2}, bytes(first));
                 assertArrayEquals(new byte[] {3, 4}, bytes(second));
                 assertArrayEquals(new byte[] {5}, bytes(last));
