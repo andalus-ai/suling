@@ -12,7 +12,7 @@ import java.util.Objects;
  * the file. The caller chooses the initial byte offset and remains responsible
  * for any desired truncation.</p>
  */
-public final class PcmFileSink implements AutoCloseable {
+public final class PcmFileSink implements PcmAudioSink {
     private final FileChannel channel;
     private final PcmAudioFormat format;
     private final int maxFramesPerWrite;
@@ -51,11 +51,13 @@ public final class PcmFileSink implements AutoCloseable {
         this.closeUnderlying = closeUnderlying;
     }
 
+    @Override
     public PcmAudioFormat format() {
-        ensureWritable();
+        ensureOpen();
         return format;
     }
 
+    @Override
     public int maxFramesPerWrite() {
         return maxFramesPerWrite;
     }
@@ -72,6 +74,7 @@ public final class PcmFileSink implements AutoCloseable {
      * <p>If an I/O failure occurs after a partial write, the sink is poisoned
      * because the chunk may already have been partially committed.</p>
      */
+    @Override
     public void write(AudioBufferView input) throws IOException {
         Objects.requireNonNull(input, "input");
         ensureWritable();
@@ -103,6 +106,7 @@ public final class PcmFileSink implements AutoCloseable {
     }
 
     /** Forces written data to the storage device and prevents further writes. */
+    @Override
     public void finish() throws IOException {
         ensureOpen();
         if (failed) {
