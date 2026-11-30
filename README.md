@@ -20,6 +20,7 @@
 - **Version checking** — `FlacLibraryCheck` for runtime libFLAC detection and diagnostics
 - **Codec-neutral audio facade** — `Suling.encode(...)` routes PCM to WAV/FLAC backends
 - **Codec-neutral PCM I/O contracts** — `PcmAudioSource` and `PcmAudioSink` unify bounded, ownership-safe adapters
+- **Bounded PCM stream flow** — `PcmAudioStreamFlow` connects sources, stateful processing pipelines, and sinks with explicit EOF flushing and ownership
 - **Bounded PCM transfer** — `PcmAudioTransfer` copies between source/sink adapters while respecting both chunk limits
 - **Bounded in-memory PCM adapters** — `PcmBufferSource` and `PcmBufferSink` bridge caller-owned buffers with explicit capacity and ownership
 - **Bounded raw PCM stream I/O** — Java stream adapters bridge raw PCM to owned buffers
