@@ -20,15 +20,20 @@ public final class PcmAudioTransfer {
      * Transfers until clean EOF, then calls {@link PcmAudioSink#finish()}.
      * The source and sink remain open and owned by the caller.
      *
+     * @param source bounded source of PCM chunks
+     * @param sink compatible bounded destination
+     * @param allocator allocator used by the source for each owned read
      * @throws IOException when source, sink, or sink finalization fails
      * @throws IllegalArgumentException when formats or declared bounds differ
      * @throws IllegalStateException when a source violates its declared contract
      */
     public static Result transfer(
             PcmAudioSource source,
-            PcmAudioSink sink) throws IOException {
+            PcmAudioSink sink,
+            AudioMemoryAllocator allocator) throws IOException {
         Objects.requireNonNull(source, "source");
         Objects.requireNonNull(sink, "sink");
+        Objects.requireNonNull(allocator, "allocator");
 
         PcmAudioFormat sourceFormat = Objects.requireNonNull(source.format(), "source.format");
         PcmAudioFormat sinkFormat = Objects.requireNonNull(sink.format(), "sink.format");
@@ -43,7 +48,7 @@ public final class PcmAudioTransfer {
         long framesTransferred = 0;
         long chunksTransferred = 0;
         while (true) {
-            AudioBuffer chunk = source.read(new HeapAudioMemoryAllocator());
+            AudioBuffer chunk = source.read(allocator);
             if (chunk == null) {
                 break;
             }
