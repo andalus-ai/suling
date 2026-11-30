@@ -4,7 +4,8 @@
 `PcmAudioSink` until clean EOF, then calls `finish()` on the sink.
 
 ```java
-PcmAudioTransfer.Result result = PcmAudioTransfer.transfer(source, sink);
+PcmAudioTransfer.Result result =
+        PcmAudioTransfer.transfer(source, sink, allocator);
 System.out.printf("Transferred %d frames in %d writes%n",
         result.framesTransferred(), result.chunksTransferred());
 ```
@@ -20,6 +21,8 @@ System.out.printf("Transferred %d frames in %d writes%n",
   frame-aligned views. No additional PCM buffer is allocated.
 - Every source-owned chunk is closed after its writes complete, including when
   a sink write fails. The source and sink adapters themselves remain caller-owned.
+- The caller supplies the allocator used for source reads; this permits heap or
+  FFM-backed storage without forcing a memory strategy on the transfer layer.
 - The sink is finished only after clean source EOF. On read/write failure,
   finalization is not attempted; the caller decides whether to close or recover
   the adapters.
