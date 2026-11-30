@@ -30,7 +30,7 @@ class PcmFileIoTest {
         Files.write(file, expected);
         try (FileChannel channel = FileChannel.open(file, StandardOpenOption.READ)) {
             channel.position(7);
-            try (var source = new PcmFileSource(channel, FORMAT, 0, 2, false)) {
+            try (PcmAudioSource source = new PcmFileSource(channel, FORMAT, 0, 2, false)) {
                 assertEquals(5, source.remainingFrames());
                 java.io.ByteArrayOutputStream collected = new java.io.ByteArrayOutputStream();
                 AudioBuffer chunk;
@@ -80,14 +80,15 @@ class PcmFileIoTest {
                 StandardOpenOption.CREATE, StandardOpenOption.READ, StandardOpenOption.WRITE)) {
             channel.position(9);
             try (AudioBuffer buffer = allocator.allocate(FORMAT, 2);
-                 var sink = new PcmFileSink(channel, FORMAT, 0, 2, false)) {
+                 PcmAudioSink sink = new PcmFileSink(channel, FORMAT, 0, 2, false)) {
                 buffer.putByte(0, (byte) 21);
                 buffer.putByte(1, (byte) 22);
                 buffer.putByte(2, (byte) 23);
                 buffer.putByte(3, (byte) 24);
                 sink.write(buffer.view());
                 sink.finish();
-                assertEquals(4, sink.positionBytes());
+                assertEquals(FORMAT.sampleFormat(), sink.format().sampleFormat());
+                assertEquals(4, ((PcmFileSink) sink).positionBytes());
                 assertEquals(9, channel.position());
                 assertTrue(!buffer.isClosed());
             }
