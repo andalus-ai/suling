@@ -1,8 +1,14 @@
 # File-backed raw PCM I/O
 
 `PcmFileSource` and `PcmFileSink` provide bounded raw PCM access over
-`FileChannel`. They are codec-neutral: no WAV/FLAC headers, metadata, or
-compressed codecs are read or written.
+`FileChannel` and implement the common `PcmAudioSource` / `PcmAudioSink`
+contracts. They are codec-neutral: no WAV/FLAC headers, metadata, or compressed
+codecs are read or written.
+
+Consumers can depend on the interfaces and select a stream or file adapter at
+composition time. Source reads transfer ownership of each returned buffer to
+the caller; sink writes borrow the supplied view only for the call. Both expose
+per-operation frame bounds and remain synchronous.
 
 ## Reading
 
@@ -33,7 +39,7 @@ channel's shared position.
 try (var channel = FileChannel.open(path,
         StandardOpenOption.CREATE, StandardOpenOption.WRITE,
         StandardOpenOption.READ);
-     var sink = new PcmFileSink(channel, format, 0, 8_192, false)) {
+     PcmAudioSink sink = new PcmFileSink(channel, format, 0, 8_192, false)) {
     sink.write(processed.view());
     sink.finish();
 }
