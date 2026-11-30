@@ -14,20 +14,20 @@ import org.junit.jupiter.api.Test;
 
 class PcmAudioTransferTest {
     private static final PcmAudioFormat FORMAT =
-            new PcmAudioFormat(1, 16_000, PcmSampleFormat.S16_LE, 0);
+            new PcmAudioFormat(1, 16_000, PcmSampleFormat.S8, 0);
+    private final HeapAudioMemoryAllocator allocator = new HeapAudioMemoryAllocator();
 
     @Test
     void splitsSourceChunksToRespectSinkBoundAndFinishesAtEof() throws Exception {
-        HeapAudioMemoryAllocator allocator = new HeapAudioMemoryAllocator();
         ArrayDeque<AudioBuffer> chunks = new ArrayDeque<>();
-        chunks.add(samples(allocator, 5, 1, 2, 3, 4, 5));
-        chunks.add(samples(allocator, 2, 6, 7));
+        chunks.add(samples(5, 1, 2, 3, 4, 5));
+        chunks.add(samples(2, 6, 7));
         TestSource source = new TestSource(chunks, 5);
         TestSink sink = new TestSink(2);
 
-        PcmAudioTransfer.Result result = PcmAudioTransfer.transfer(source, sink);
+        PcmAudioTransfer.Result result = PcmAudioTransfer.transfer(source, sink, allocator);
 
-        assertEquals(new PcmAudioTransfer.Result(7, 5), result);
+        assertEquals(new PcmAudioTransfer.Result(7, 4), result);
         assertEquals(List.of(2, 2, 1, 2), sink.writeFrameCounts);
         assertArrayEquals(new byte[] {1, 2, 3, 4, 5, 6, 7}, sink.bytes());
         assertTrue(sink.finished);
@@ -40,20 +40,19 @@ class PcmAudioTransferTest {
         TestSource source = new TestSource(new ArrayDeque<>(), 4);
         TestSink sink = new TestSink(4) {
             @Override public PcmAudioFormat format() {
-                return new PcmAudioFormat(1, 8_000, PcmSampleFormat.S16_LE, 0);
+                return new PcmAudioFormat(1, 8_000, PcmSampleFormat.S8, 0);
             }
         };
 
         assertThrows(IllegalArgumentException.class,
-                () -> PcmAudioTransfer.transfer(source, sink));
+                () -> PcmAudioTransfer.transfer(source, sink, allocator));
         assertEquals(0, source.readCalls);
         assertFalse(sink.finished);
     }
 
     @Test
     void closesCurrentOwnedChunkWhenSinkWriteFailsAndDoesNotFinish() {
-        HeapAudioMemoryAllocator allocator = new HeapAudioMemoryAllocator();
-        AudioBuffer chunk = samples(allocator, 2, 1, 2);
+        AudioBuffer chunk = samples(2, 1, 2);
         TestSource source = new TestSource(new ArrayDeque<>(List.of(chunk)), 2);
         TestSink sink = new TestSink(1) {
             @Override public void write(AudioBufferView view) throws IOException {
@@ -61,13 +60,13 @@ class PcmAudioTransferTest {
             }
         };
 
-        assertThrows(IOException.class, () -> PcmAudioTransfer.transfer(source, sink));
+        assertThrows(IOException.class,
+                () -> PcmAudioTransfer.transfer(source, sink, allocator));
         assertTrue(chunk.isClosed());
         assertFalse(sink.finished);
     }
 
-    private static AudioBuffer samples(
-            AudioMemoryAllocator allocator, int frames, int... values) {
+    private AudioBuffer samples(int frames, int... values) {
         AudioBuffer buffer = allocator.allocate(FORMAT, frames);
         for (int i = 0; i < values.length; i++) buffer.putByte(i, (byte) values[i]);
         return buffer;
