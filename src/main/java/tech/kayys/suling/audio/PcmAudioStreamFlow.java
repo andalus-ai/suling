@@ -44,8 +44,11 @@ public final class PcmAudioStreamFlow {
                             chunksFor(output.frameCount(), sink.maxFramesPerWrite()));
                 }
             } finally {
-                if (output != null) output.close();
-                input.close();
+                try {
+                    if (output != null) output.close();
+                } finally {
+                    input.close();
+                }
             }
         }
 
@@ -65,8 +68,11 @@ public final class PcmAudioStreamFlow {
                         chunksFor(finalOutput.frameCount(), sink.maxFramesPerWrite()));
             }
         } finally {
-            if (finalOutput != null) finalOutput.close();
-            empty.close();
+            try {
+                if (finalOutput != null) finalOutput.close();
+            } finally {
+                empty.close();
+            }
         }
 
         sink.finish();
