@@ -20,7 +20,7 @@ class PcmStreamIoAdaptersTest {
     void readsBoundedChunksAndPreservesPartialFrameBytes() throws Exception {
         byte[] expected = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
         ByteArrayOutputStream collected = new ByteArrayOutputStream();
-        try (var source = new PcmInputStreamSource(
+        try (PcmAudioSource source = new PcmInputStreamSource(
                 new ChunkedInputStream(expected, 3), FORMAT, 2, true)) {
             AudioBuffer chunk;
             while ((chunk = source.read(allocator)) != null) {
@@ -50,7 +50,7 @@ class PcmStreamIoAdaptersTest {
     void writesBorrowedChunksAndRejectsWritesAfterFinish() throws Exception {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (AudioBuffer buffer = allocator.allocate(FORMAT, 2);
-             var sink = new PcmOutputStreamSink(bytes, FORMAT, 2, false)) {
+             PcmAudioSink sink = new PcmOutputStreamSink(bytes, FORMAT, 2, false)) {
             buffer.putByte(0, (byte) 1);
             buffer.putByte(1, (byte) 2);
             buffer.putByte(2, (byte) 3);
@@ -67,7 +67,7 @@ class PcmStreamIoAdaptersTest {
     void rejectsOversizedOutputChunk() throws Exception {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (AudioBuffer buffer = allocator.allocate(FORMAT, 3);
-             var sink = new PcmOutputStreamSink(bytes, FORMAT, 2, false)) {
+             PcmAudioSink sink = new PcmOutputStreamSink(bytes, FORMAT, 2, false)) {
             assertThrows(IllegalArgumentException.class, () -> sink.write(buffer.view()));
             assertTrue(bytes.size() == 0);
         }

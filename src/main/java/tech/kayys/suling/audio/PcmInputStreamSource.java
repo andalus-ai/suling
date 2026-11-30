@@ -10,7 +10,7 @@ import java.util.Objects;
  * The caller supplies the format; this adapter does not parse containers or decode codecs.
  * Returned buffers are independently owned by the caller.
  */
-public final class PcmInputStreamSource implements AutoCloseable {
+public final class PcmInputStreamSource implements PcmAudioSource {
     private final InputStream input;
     private final PcmAudioFormat format;
     private final int maxFramesPerRead;
@@ -36,15 +36,18 @@ public final class PcmInputStreamSource implements AutoCloseable {
         this.closeUnderlying = closeUnderlying;
     }
 
+    @Override
     public PcmAudioFormat format() {
         ensureOpen();
         return format;
     }
 
+    @Override
     public int maxFramesPerRead() {
         return maxFramesPerRead;
     }
 
+    @Override
     public boolean isEndOfStream() {
         return endOfStream && pendingBytes == 0;
     }
@@ -54,6 +57,7 @@ public final class PcmInputStreamSource implements AutoCloseable {
      * Partial frame bytes are retained across calls; incomplete EOF is an error.
      * If allocation fails, buffered bytes remain available for retry.
      */
+    @Override
     public AudioBuffer read(AudioMemoryAllocator allocator) throws IOException {
         Objects.requireNonNull(allocator, "allocator");
         ensureOpen();
