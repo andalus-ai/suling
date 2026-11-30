@@ -24,10 +24,10 @@ class PcmStreamIoAdaptersTest {
                 new ChunkedInputStream(expected, 3), FORMAT, 2, true)) {
             AudioBuffer chunk;
             while ((chunk = source.read(allocator)) != null) {
-                try (chunk) {
-                    assertTrue(chunk.frameCount() <= 2);
-                    for (int i = 0; i < chunk.byteSize(); i++) {
-                        collected.write(chunk.getByte(i));
+                try (AudioBuffer owned = chunk) {
+                    assertTrue(owned.frameCount() <= 2);
+                    for (int i = 0; i < owned.byteSize(); i++) {
+                        collected.write(owned.getByte(i));
                     }
                 }
             }
