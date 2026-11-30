@@ -19,8 +19,8 @@ var allocator = new HeapAudioMemoryAllocator();
 try (var source = new PcmInputStreamSource(inputStream, format, 4_096, false)) {
     AudioBuffer chunk;
     while ((chunk = source.read(allocator)) != null) {
-        try (chunk) {
-            // Pass chunk.view() to a processing stage or pipeline.
+        try (AudioBuffer owned = chunk) {
+            // Pass owned.view() to a processing stage or pipeline.
         }
     }
 }
