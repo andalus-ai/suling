@@ -19,7 +19,8 @@
 - **Zero-copy PCM views** — `FlacPcmUtils.channelBufferView()` wraps native memory directly
 - **Version checking** — `FlacLibraryCheck` for runtime libFLAC detection and diagnostics
 - **Codec-neutral audio facade** — `Suling.encode(...)` routes PCM to WAV/FLAC backends
-- **Bounded file-backed PCM I/O** — positional `FileChannel` sources and sinks for large raw PCM files
+- **Codec-neutral PCM I/O contracts** — `PcmAudioSource` and `PcmAudioSink` unify bounded, ownership-safe adapters
+- **Bounded raw PCM stream I/O** — Java stream adapters bridge raw PCM to owned buffers
 - **FFmpeg bridge diagnostics** — optional FFM discovery for libavcodec/libavformat/libavutil, ready for future MP3/Opus/AAC/video backends
 - **Typed exceptions** — `FlacInitException`, `FlacEncodingException`, `FlacDecodingException`, `FlacMetadataException`
 - **Comprehensive tests** — unit tests (pure Java) + integration tests (requires libFLAC)
