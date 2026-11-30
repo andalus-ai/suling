@@ -13,7 +13,7 @@ import java.util.Objects;
  * contain complete PCM frames. Reads do not change the channel's shared position.
  * Returned buffers are independently owned by the caller.</p>
  */
-public final class PcmFileSource implements AutoCloseable {
+public final class PcmFileSource implements PcmAudioSource {
     private final FileChannel channel;
     private final PcmAudioFormat format;
     private final int maxFramesPerRead;
@@ -60,11 +60,13 @@ public final class PcmFileSource implements AutoCloseable {
         this.closeUnderlying = closeUnderlying;
     }
 
+    @Override
     public PcmAudioFormat format() {
         ensureOpen();
         return format;
     }
 
+    @Override
     public int maxFramesPerRead() {
         return maxFramesPerRead;
     }
@@ -74,8 +76,9 @@ public final class PcmFileSource implements AutoCloseable {
         return (pendingBytes + fileBytesRemaining) / frameSizeBytes;
     }
 
+    @Override
     public boolean isEndOfStream() {
-        return !closed && pendingBytes == 0 && fileBytesRemaining == 0;
+        return pendingBytes == 0 && fileBytesRemaining == 0;
     }
 
     /**
@@ -83,6 +86,7 @@ public final class PcmFileSource implements AutoCloseable {
      * file range has been consumed. If allocation fails, already-read bytes are
      * retained and the next call can retry.
      */
+    @Override
     public AudioBuffer read(AudioMemoryAllocator allocator) throws IOException {
         Objects.requireNonNull(allocator, "allocator");
         ensureOpen();
