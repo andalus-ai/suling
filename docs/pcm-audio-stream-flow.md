@@ -62,9 +62,11 @@ logging dependency.
 - Views passed to the pipeline and sink are borrowed only for each call.
 - At clean EOF, the flow submits an empty input with `endOfInput=true`, writes
   the final flush output, and only then calls `sink.finish()`.
-- On read, processing, write, cancellation, or observer failure, the sink is
-  not automatically finished. The caller remains responsible for closing
-  adapters. A failed stateful pipeline must not be reused.
+- On read, processing, write, cancellation, or progress-callback failure, the
+  sink is not automatically finished. If `onCompleted` throws, the sink has
+  already been finished successfully; the callback failure is still reported.
+  The caller remains responsible for closing adapters. A failed stateful
+  pipeline must not be reused.
 
 ## Scope
 
