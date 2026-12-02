@@ -58,6 +58,11 @@ public final class PcmAudioStreamFlow {
 
                 AudioBuffer output = null;
                 try {
+                    state.phase = PcmAudioStreamFlowObserver.Phase.VALIDATION;
+                    if (input.frameCount() > source.maxFramesPerRead()) {
+                        throw new IllegalArgumentException(
+                                "Source chunk exceeds maxFramesPerRead: " + source.maxFramesPerRead());
+                    }
                     requireSameFormat(sourceFormat, input.format(), "source chunk");
                     state.inputFrames = Math.addExact(state.inputFrames, input.frameCount());
                     state.inputChunks = Math.addExact(state.inputChunks, 1);
