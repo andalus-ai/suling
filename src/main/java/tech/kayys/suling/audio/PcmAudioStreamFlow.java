@@ -49,8 +49,8 @@ public final class PcmAudioStreamFlow {
             }
 
             while (true) {
-                context.cancellationToken().throwIfCancellationRequested();
                 state.phase = PcmAudioStreamFlowObserver.Phase.SOURCE_READ;
+                context.cancellationToken().throwIfCancellationRequested();
                 AudioBuffer input = source.read(context.allocator());
                 if (input == null) {
                     break;
@@ -81,8 +81,8 @@ public final class PcmAudioStreamFlow {
                 }
             }
 
-            context.cancellationToken().throwIfCancellationRequested();
             state.phase = PcmAudioStreamFlowObserver.Phase.VALIDATION;
+            context.cancellationToken().throwIfCancellationRequested();
             if (!source.isEndOfStream()) {
                 throw new IOException("PCM source returned EOF without reporting end of stream");
             }
@@ -107,8 +107,8 @@ public final class PcmAudioStreamFlow {
                 }
             }
 
-            context.cancellationToken().throwIfCancellationRequested();
             state.phase = PcmAudioStreamFlowObserver.Phase.SINK_FINISH;
+            context.cancellationToken().throwIfCancellationRequested();
             sink.finish();
 
             Result result = state.result();
@@ -128,9 +128,9 @@ public final class PcmAudioStreamFlow {
         long offset = 0;
         int limit = sink.maxFramesPerWrite();
         while (offset < frames) {
+            state.phase = PcmAudioStreamFlowObserver.Phase.SINK_WRITE;
             context.cancellationToken().throwIfCancellationRequested();
             long count = Math.min((long) limit, frames - offset);
-            state.phase = PcmAudioStreamFlowObserver.Phase.SINK_WRITE;
             sink.write(output.view().sliceFrames(offset, count));
             state.outputFrames = Math.addExact(state.outputFrames, count);
             state.outputChunks = Math.addExact(state.outputChunks, 1);
