@@ -27,7 +27,8 @@ public interface PcmAudioStreamFlowObserver {
     enum Event {
         INPUT_READ,
         OUTPUT_WRITE,
-        FINAL_OUTPUT_WRITE
+        FINAL_OUTPUT_WRITE,
+        SNAPSHOT
     }
 
     enum Phase {
