@@ -49,8 +49,9 @@ class PcmAudioStreamFlowObserverTest {
             assertEquals(3, result.outputChunks());
             assertEquals(5, progress.size());
             assertEquals(PcmAudioStreamFlowObserver.Event.INPUT_READ, progress.get(0).event());
-            assertEquals(PcmAudioStreamFlowObserver.Event.INPUT_READ, progress.get(1).event());
+            assertEquals(PcmAudioStreamFlowObserver.Event.OUTPUT_WRITE, progress.get(1).event());
             assertEquals(PcmAudioStreamFlowObserver.Event.OUTPUT_WRITE, progress.get(2).event());
+            assertEquals(PcmAudioStreamFlowObserver.Event.INPUT_READ, progress.get(3).event());
             assertEquals(5, progress.get(4).outputFrames());
             assertEquals(3, progress.get(4).outputChunks());
             assertEquals(List.of(result), completed);
