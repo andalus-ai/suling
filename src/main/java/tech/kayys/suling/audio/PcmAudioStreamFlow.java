@@ -156,7 +156,7 @@ public final class PcmAudioStreamFlow {
             FlowState state, Throwable cause) {
         try {
             observer.onFailure(new PcmAudioStreamFlowObserver.Failure(
-                    state.phase, state.progress(null), cause));
+                    state.phase, state.progress(PcmAudioStreamFlowObserver.Event.SNAPSHOT), cause));
         } catch (RuntimeException | Error observerFailure) {
             if (observerFailure != cause) {
                 cause.addSuppressed(observerFailure);
