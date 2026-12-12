@@ -53,6 +53,13 @@ class QwenSvgCodeAudioDecoderTest {
     }
 
     @Test
+    void rejectsPathologicalTransformSizesBeforeWindowArithmetic() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new QwenSvgCodeAudio(16_000, 0,
+                        QwenSvgCodeAudio.MAX_TRANSFORM_SIZE + 1, List.of(), List.of()));
+    }
+
+    @Test
     void refusesToSilentlyDropBackgroundBands() {
         var audio = new QwenSvgCodeAudio(
                 8, 16, 4,

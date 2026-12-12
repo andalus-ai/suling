@@ -18,9 +18,13 @@ public record QwenSvgCodeAudio(
         List<Frame> frames,
         List<Band> bands) {
 
+    /** Upper bound prevents pathological transform sizes and window-size overflow. */
+    public static final int MAX_TRANSFORM_SIZE = 1_048_576;
+
     public QwenSvgCodeAudio {
-        if (sampleRate <= 0 || sampleCount < 0 || transformSize <= 0) {
-            throw new IllegalArgumentException("Invalid CodeAudio stream dimensions");
+        if (sampleRate <= 0 || sampleCount < 0
+                || transformSize <= 0 || transformSize > MAX_TRANSFORM_SIZE) {
+            throw new IllegalArgumentException("Invalid CodeAudio stream dimensions or transform size");
         }
         frames = List.copyOf(Objects.requireNonNull(frames, "frames"));
         bands = List.copyOf(Objects.requireNonNull(bands, "bands"));
