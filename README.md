@@ -217,6 +217,33 @@ try (var chain = new FlacMetadata.Chain()) {
 }
 ```
 
+
+## Qwen-SVG CodeAudio (experimental)
+
+Suling contains a scalar Java decoder for the documented q9 main component.
+The SVG parser remains outside Suling: a structured-document parser maps the
+validated audio element into `QwenSvgCodeAudio`, keeping Suling independent of
+Aljabr and SVG inspection.
+
+```java
+var codeAudio = new QwenSvgCodeAudio(
+        sampleRate,
+        sampleCount,
+        transformSize,
+        frames,
+        bands);
+
+PcmAudio pcm = new QwenSvgCodeAudioDecoder().decodeMainComponent(codeAudio);
+```
+
+The decoder currently returns mono F64 little-endian PCM and enforces an
+allocation ceiling. It rejects documents containing background bands rather
+than silently dropping that component. The paper does not fully specify the
+legacy stochastic background generator, so background synthesis and exact
+upstream waveform parity are not claimed. The scalar implementation is a
+reference baseline, not a real-time optimized decoder.
+
+
 ---
 
 ## 📦 Package Overview
