@@ -24,13 +24,12 @@ public record QwenSvgCodeAudio(
         }
         frames = List.copyOf(Objects.requireNonNull(frames, "frames"));
         bands = List.copyOf(Objects.requireNonNull(bands, "bands"));
-        long maximumSamples = (long) sampleRate * 600;
-        if (sampleCount > maximumSamples) {
+        if (sampleCount > (long) sampleRate * 600) {
             throw new IllegalArgumentException("CodeAudio duration exceeds 600 seconds");
         }
         for (Frame frame : frames) {
-            if (frame.timeSeconds() * sampleRate / transformSize
-                    != Math.rint(frame.timeSeconds() * sampleRate / transformSize)) {
+            double hopPosition = frame.timeSeconds() * sampleRate / transformSize;
+            if (Math.abs(hopPosition - Math.rint(hopPosition)) > 1e-6) {
                 throw new IllegalArgumentException("CodeAudio frame is not aligned to the hop grid");
             }
             for (CoefficientRun run : frame.runs()) {
