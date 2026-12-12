@@ -2,6 +2,7 @@ package tech.kayys.suling.audio.codec.qwensvg;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.Map;
 import java.util.Objects;
 import tech.kayys.suling.audio.PcmAudio;
 import tech.kayys.suling.audio.PcmAudioFormat;
@@ -17,6 +18,21 @@ import tech.kayys.suling.audio.PcmSampleFormat;
  * real-time decoder.</p>
  */
 public final class QwenSvgCodeAudioDecoder {
+    /** Conservative allocation ceiling for the reference decoder (32 million samples). */
+    public static final int DEFAULT_MAXIMUM_SAMPLES = 32_000_000;
+
+    private final int maximumSamples;
+
+    public QwenSvgCodeAudioDecoder() {
+        this(DEFAULT_MAXIMUM_SAMPLES);
+    }
+
+    public QwenSvgCodeAudioDecoder(int maximumSamples) {
+        if (maximumSamples < 0) {
+            throw new IllegalArgumentException("maximumSamples must be non-negative");
+        }
+        this.maximumSamples = maximumSamples;
+    }
 
     /**
      * Decodes the sparse q9 main component to mono IEEE-754 F64 little-endian PCM.
@@ -24,12 +40,6 @@ public final class QwenSvgCodeAudioDecoder {
      * @throws UnsupportedOperationException when background bands are present
      */
     public PcmAudio decodeMainComponent(QwenSvgCodeAudio audio) {
-        Objects.requireNonNull(audio, "audio");
-        if (!audio.bands().isEmpty()) {
-            throw new UnsupportedOperationException(
-                    "Qwen-SVG background-band synthesis is not implemented; refusing partial decode");
-        }
-
         double[] samples = synthesize(audio);
         ByteBuffer pcm = ByteBuffer.allocate(Math.multiplyExact(samples.length, Double.BYTES))
                 .order(ByteOrder.LITTLE_ENDIAN);
@@ -39,15 +49,19 @@ public final class QwenSvgCodeAudioDecoder {
         return new PcmAudio(
                 pcm.array(),
                 new PcmAudioFormat(1, audio.sampleRate(), PcmSampleFormat.F64_LE, audio.sampleCount()),
-                java.util.Map.of("codec", "qwen-svg-codeaudio", "component", "main"));
+                Map.of("codec", "qwen-svg-codeaudio", "component", "main"));
     }
 
-    /** Exposes the scalar reference samples for numerical tests and DSP composition. */
+    /** Exposes scalar reference samples for numerical tests and DSP composition. */
     public double[] synthesize(QwenSvgCodeAudio audio) {
         Objects.requireNonNull(audio, "audio");
         if (!audio.bands().isEmpty()) {
             throw new UnsupportedOperationException(
                     "Qwen-SVG background-band synthesis is not implemented; refusing partial decode");
+        }
+        if (audio.sampleCount() > maximumSamples) {
+            throw new IllegalArgumentException("CodeAudio sample count exceeds decoder allocation limit: "
+                    + maximumSamples);
         }
 
         double[] output = new double[audio.sampleCount()];
