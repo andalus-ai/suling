@@ -19,7 +19,7 @@ import tech.kayys.suling.audio.PcmSampleFormat;
  */
 public final class QwenSvgCodeAudioDecoder {
     /** Conservative allocation ceiling for the reference decoder (32 million samples). */
-    public static final int DEFAULT_MAXIMUM_SAMPLES = 32_000_000;
+    public static final int DEFAULT_MAXIMUM_SAMPLES = 16_000_000;
 
     private final int maximumSamples;
 
